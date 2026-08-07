@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick-Quote Dispatcher</title>
+  <meta name="description" content="Rapid, local-first mileage, fuel cost, and CO2 emissions calculator for UK transport clerks.">
+  
+  <!-- Inter & Outfit Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            neonGreen: '#39FF14',
+            darkGray: '#121214',
+            inputGray: '#1e1e24',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-full bg-darkGray font-sans text-gray-100 flex flex-col overflow-hidden">
+
+  <!-- Sticky Top Bar (Daily Defaults) -->
+  <header class="sticky top-0 z-50 bg-[#18181b] border-b border-zinc-800 px-6 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center space-x-2">
+      <span class="text-xs font-bold tracking-widest text-zinc-500 uppercase font-display">Daily Defaults</span>
+    </div>
+    <div class="flex items-center space-x-6">
+      <div class="flex items-center space-x-2">
+        <label for="dieselPrice" class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Diesel Price (£/L)</label>
+        <input 
+          type="number" 
+          id="dieselPrice" 
+          step="0.01" 
+          min="0.01" 
+          class="w-20 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 transition-colors"
+          tabindex="3"
+        >
+      </div>
+      <div class="flex items-center space-x-2">
+        <label for="truckMpg" class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Truck MPG</label>
+        <input 
+          type="number" 
+          id="truckMpg" 
+          step="0.1" 
+          min="0.1" 
+          class="w-20 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500 transition-colors"
+          tabindex="4"
+        >
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Area -->
+  <main class="flex-1 flex flex-col md:flex-row h-[calc(100vh-53px)]">
+    
+    <!-- Left Column (Input - Dark Gray) -->
+    <section class="w-full md:w-1/2 bg-[#121214] p-8 md:p-12 flex flex-col justify-between border-r border-zinc-800">
+      <div>
+        <h2 class="text-xs font-bold tracking-widest text-zinc-500 uppercase font-display mb-10">Input Route</h2>
+        
+        <div class="space-y-8">
+          <div>
+            <label for="originPostcode" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Origin Postcode</label>
+            <input 
+              type="text" 
+              id="originPostcode" 
+              placeholder="e.g. EC1A 1BB" 
+              class="w-full bg-zinc-900/50 border-2 border-zinc-800 focus:border-emerald-500 text-white font-display text-4xl md:text-5xl font-extrabold uppercase p-4 rounded-xl focus:outline-none transition-colors tracking-wide placeholder-zinc-700"
+              tabindex="1"
+              autocomplete="off"
+            >
+          </div>
+          <div>
+            <label for="destinationPostcode" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Destination Postcode</label>
+            <input 
+              type="text" 
+              id="destinationPostcode" 
+              placeholder="e.g. M1 1AE" 
+              class="w-full bg-zinc-900/50 border-2 border-zinc-800 focus:border-emerald-500 text-white font-display text-4xl md:text-5xl font-extrabold uppercase p-4 rounded-xl focus:outline-none transition-colors tracking-wide placeholder-zinc-700"
+              tabindex="2"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+      </div>
+      
+      <!-- Status Bar at bottom of input area -->
+      <div class="mt-8 pt-4 border-t border-zinc-800/40">
+        <p id="statusBar" class="text-sm font-semibold tracking-wide text-zinc-500 select-none">
+          Ready for input. Enter or Esc clears.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Column (Output - White) -->
+    <section class="w-full md:w-1/2 bg-white p-8 md:p-12 flex flex-col justify-between">
+      <div class="flex-1 flex flex-col">
+        <h2 class="text-xs font-bold tracking-widest text-zinc-400 uppercase font-display mb-8">Instant Result</h2>
+        
+        <!-- Stacked Metric Cards -->
+        <div class="flex-1 flex flex-col justify-center space-y-6">
+          
+          <!-- TOTAL MILES CARD -->
+          <div class="bg-zinc-950 rounded-2xl p-6 flex flex-col justify-between h-32 md:h-36 shadow-lg border border-zinc-900 select-none transition-all hover:scale-[1.01]">
+            <span class="text-xs font-bold tracking-wider text-zinc-400 uppercase">Total Miles</span>
+            <div class="flex items-baseline justify-between">
+              <span id="milesResult" class="text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-none">---</span>
+              <span class="text-xs font-bold text-zinc-500 uppercase tracking-widest">Calculated with 22% buffer</span>
+            </div>
+          </div>
+
+          <!-- ESTIMATED COST CARD (Highlighted Neon Green) -->
+          <div class="bg-zinc-950 rounded-2xl p-6 flex flex-col justify-between h-36 md:h-40 shadow-xl border border-zinc-900 select-none transition-all hover:scale-[1.01] relative overflow-hidden">
+            <!-- Glow effect behind -->
+            <div class="absolute -right-16 -top-16 w-32 h-32 bg-neonGreen/10 rounded-full blur-3xl pointer-events-none"></div>
+            <span class="text-xs font-bold tracking-wider text-zinc-400 uppercase">Estimated Cost (£)</span>
+            <div class="flex items-baseline justify-between">
+              <span id="costResult" class="text-6xl md:text-7xl font-black font-display text-neonGreen tracking-tight leading-none">---</span>
+              <span class="text-xs font-bold text-zinc-500 uppercase tracking-widest">Based on current defaults</span>
+            </div>
+          </div>
+
+          <!-- ESTIMATED CO2 CARD -->
+          <div class="bg-zinc-950 rounded-2xl p-6 flex flex-col justify-between h-32 md:h-36 shadow-lg border border-zinc-900 select-none transition-all hover:scale-[1.01]">
+            <span class="text-xs font-bold tracking-wider text-zinc-400 uppercase">Estimated CO2 (kg)</span>
+            <div class="flex items-baseline justify-between">
+              <span id="co2Result" class="text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-none">---</span>
+              <span class="text-xs font-bold text-zinc-500 uppercase tracking-widest">DEFRA standard factor</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
